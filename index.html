@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اعتذار من القلب وباقة ورد</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        :root {
+            --bg-warm: #fdf6f0;
+            --accent-kraft: #d4a373;
+            --accent-blush: #e8b4b8;
+            --accent-sage: #6b705c;
+            --ink: #463a35;
+            --muted: #84746d;
+            --paper: #fffdf9;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-warm);
+            color: var(--ink);
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(circle at 12% 16%, rgba(232, 180, 184, 0.34) 0%, transparent 40%),
+                radial-gradient(circle at 88% 82%, rgba(212, 163, 115, 0.25) 0%, transparent 42%),
+                radial-gradient(circle at 78% 18%, rgba(107, 112, 92, 0.14) 0%, transparent 34%),
+                radial-gradient(circle at 20% 84%, rgba(232, 180, 184, 0.24) 0%, transparent 38%);
+        }
+
+        .font-letter { font-family: 'Amiri', Georgia, serif; }
+
+        #burstCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 40;
+            display: none;
+        }
+
+        .stage {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4.5rem 1rem 2rem;
+            overflow-y: auto;
+            opacity: 0;
+            transform: translateY(20px) scale(0.97);
+            pointer-events: none;
+            transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 10;
+        }
+
+        .stage.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+            z-index: 20;
+        }
+
+        .envelope-scene { perspective: 1100px; }
+
+        .envelope-btn {
+            cursor: pointer;
+            display: block;
+            width: 100%;
+            background: transparent;
+            border: 0;
+            padding: 0;
+            filter: drop-shadow(0 20px 34px rgba(110, 78, 60, 0.16));
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .envelope-btn:hover { transform: translateY(-5px) scale(1.02); }
+        .envelope-btn:active { transform: translateY(-1px) scale(0.985); }
+
+        .envelope-flap {
+            transform-origin: 160px 44px;
+            transition: transform 0.85s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .envelope-btn.is-open .envelope-flap { transform: rotateX(175deg); }
+
+        .hint-pulse { animation: hintPulse 2.4s ease-in-out infinite; }
+        @keyframes hintPulse {
+            0%, 100% { opacity: 0.72; transform: translateY(0); }
+            50% { opacity: 1; transform: translateY(-3px); }
+        }
+
+        .bouquet-float { animation: bouquetFloat 5s ease-in-out infinite; }
+        @keyframes bouquetFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-7px); }
+        }
+
+        .stationery-card {
+            background-color: var(--paper);
+            background-image:
+                repeating-linear-gradient(
+                    to bottom,
+                    transparent 0px,
+                    transparent 35px,
+                    rgba(212, 163, 115, 0.24) 36px
+                ),
+                radial-gradient(circle at top left, rgba(232, 180, 184, 0.18), transparent 55%),
+                radial-gradient(circle at bottom right, rgba(212, 163, 115, 0.15), transparent 55%);
+            box-shadow:
+                0 22px 48px rgba(84, 62, 50, 0.14),
+                0 4px 12px rgba(84, 62, 50, 0.06),
+                inset 0 0 0 1px rgba(212, 163, 115, 0.35);
+            transform: rotate(-0.8deg);
+            transition: transform 0.45s ease;
+        }
+
+        .stationery-card:hover { transform: rotate(0deg); }
+
+        .floating-ctrl {
+            background: rgba(255, 253, 249, 0.88);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(212, 163, 115, 0.45);
+            color: var(--accent-sage);
+            box-shadow: 0 6px 18px rgba(90, 68, 56, 0.1);
+            transition: all 0.25s ease;
+        }
+
+        .floating-ctrl:hover {
+            background: #ffffff;
+            border-color: var(--accent-kraft);
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-[#e8b4b8]/40 selection:text-[#463a35]">
+
+    <button id="musicBtn" type="button" aria-label="تشغيل أو كتم الموسيقى"
+            class="floating-ctrl fixed top-4 left-4 z-50 flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold cursor-pointer">
+        <span id="musicIcon" aria-hidden="true">🔈</span>
+        <span id="musicText" class="hidden sm:inline">تشغيل الموسيقى</span>
+    </button>
+
+    <button id="replayBtn" type="button" aria-label="إعادة التجربة من البداية" title="إعادة من البداية"
+            class="floating-ctrl fixed top-4 right-4 z-50 w-10 h-10 rounded-full flex items-center justify-center text-lg font-bold cursor-pointer">
+        ↻
+    </button>
+
+    <canvas id="burstCanvas" aria-hidden="true"></canvas>
+
+    <!-- المرحلة 1: الظرف -->
+    <section id="stage1" class="stage active" aria-label="الظرف">
+        <div class="envelope-scene w-72 sm:w-80 mx-auto text-center">
+            <button id="envelopeTrigger" type="button" aria-label="اضغط على الظرف للفتح" class="envelope-btn">
+                <svg viewBox="0 0 320 220" class="w-full h-auto block select-none" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="envBody" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#fffdf9"/>
+                            <stop offset="100%" stop-color="#f2e6d8"/>
+                        </linearGradient>
+                        <linearGradient id="envFlap" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#faf3ea"/>
+                            <stop offset="100%" stop-color="#eadbc8"/>
+                        </linearGradient>
+                        <radialGradient id="sealGrad" cx="35%" cy="32%" r="70%">
+                            <stop offset="0%" stop-color="#d98c84"/>
+                            <stop offset="65%" stop-color="#b86b62"/>
+                            <stop offset="100%" stop-color="#964f47"/>
+                        </radialGradient>
+                    </defs>
+
+                    <rect x="16" y="42" width="288" height="160" rx="12" fill="url(#envBody)" stroke="#d9c2ab" stroke-width="1.5"/>
+                    <path d="M18 200 L160 112 L302 200 Z" fill="#efe2d2" stroke="#dbc5ad" stroke-width="1"/>
+                    <path d="M18 44 L160 134 L18 200 Z" fill="#f7efe5" opacity="0.7"/>
+                    <path d="M302 44 L160 134 L302 200 Z" fill="#f7efe5" opacity="0.7"/>
+
+                    <g class="envelope-flap">
+                        <path d="M16 44 Q160 154 304 44 L304 49 Q160 159 16 49 Z" fill="rgba(120, 86, 65, 0.12)"/>
+                        <path d="M18 44 L160 138 L302 44 Z" fill="url(#envFlap)" stroke="#d4bca2" stroke-width="1.3"/>
+                        <g id="waxSeal">
+                            <circle cx="160" cy="134" r="19" fill="url(#sealGrad)"/>
+                            <circle cx="160" cy="134" r="14.5" fill="none" stroke="#f7e7e2" stroke-width="1" opacity="0.75"/>
+                            <path d="M153 141 Q160 134 167 126" stroke="#fdf6f0" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+                            <ellipse cx="158" cy="133" rx="4.2" ry="2.2" fill="#fdf6f0" transform="rotate(-40 158 133)"/>
+                            <ellipse cx="163" cy="137" rx="4" ry="2.1" fill="#fdf6f0" transform="rotate(15 163 137)"/>
+                        </g>
+                    </g>
+                </svg>
+            </button>
+
+            <button id="captionOpenBtn" type="button"
+                    class="hint-pulse mt-7 text-[#6b705c] text-base sm:text-lg font-semibold bg-transparent border-0 cursor-pointer">
+                اضغط على الظرف للفتح
+            </button>
+            <p class="mt-1.5 text-xs text-[#9c8b82]">رسالة اعتذار وتقدير بسيطة</p>
+        </div>
+    </section>
+
+    <!-- المرحلة 2: بوكيه الورد -->
+    <section id="stage2" class="stage" aria-label="باقة الورد">
+        <div class="w-full max-w-lg mx-auto text-center">
+            <span class="inline-block px-4 py-1 rounded-full bg-white/75 border border-[#e8d6c4] text-[#6b705c] text-xs font-semibold mb-4 shadow-xs">
+                باقة ورد تقدير واعتذار
+            </span>
+
+            <div class="bouquet-float w-64 sm:w-80 mx-auto mb-5 drop-shadow-[0_22px_32px_rgba(95,70,55,0.16)]">
+                <svg viewBox="0 0 360 410" class="w-full h-auto block" aria-label="باقة ورد باستيل">
+                    <defs>
+                        <linearGradient id="kraftBack" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#dfbf9d"/>
+                            <stop offset="55%" stop-color="#cda67e"/>
+                            <stop offset="100%" stop-color="#b38c63"/>
+                        </linearGradient>
+                        <linearGradient id="kraftLeft" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#ebd2b5"/>
+                            <stop offset="70%" stop-color="#d4ae86"/>
+                            <stop offset="100%" stop-color="#bc946c"/>
+                        </linearGradient>
+                        <linearGradient id="kraftRight" x1="1" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#e3c6a6"/>
+                            <stop offset="65%" stop-color="#caa27a"/>
+                            <stop offset="100%" stop-color="#af8760"/>
+                        </linearGradient>
+                        <radialGradient id="rosePink" cx="38%" cy="35%" r="68%">
+                            <stop offset="0%" stop-color="#fce8ea"/>
+                            <stop offset="50%" stop-color="#e8b4b8"/>
+                            <stop offset="88%" stop-color="#cc8d93"/>
+                            <stop offset="100%" stop-color="#b37178"/>
+                        </radialGradient>
+                        <radialGradient id="roseCream" cx="40%" cy="36%" r="68%">
+                            <stop offset="0%" stop-color="#ffffff"/>
+                            <stop offset="55%" stop-color="#f8f1e8"/>
+                            <stop offset="88%" stop-color="#e5d5c5"/>
+                            <stop offset="100%" stop-color="#cfbca9"/>
+                        </radialGradient>
+                        <radialGradient id="rosePeach" cx="38%" cy="35%" r="68%">
+                            <stop offset="0%" stop-color="#fff0e6"/>
+                            <stop offset="52%" stop-color="#f0c5ab"/>
+                            <stop offset="88%" stop-color="#d99f7e"/>
+                            <stop offset="100%" stop-color="#bf8262"/>
+                        </radialGradient>
+                        <linearGradient id="ribbonGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#ebd0d3"/>
+                            <stop offset="50%" stop-color="#cfa2a7"/>
+                            <stop offset="100%" stop-color="#b38288"/>
+                        </linearGradient>
+                    </defs>
+
+                    <path d="M56 176 L112 96 L180 126 L248 96 L304 176 L180 356 Z" fill="url(#kraftBack)" stroke="#aa845e" stroke-width="1"/>
+                    <path d="M84 128 L180 100 L276 128 L254 214 L106 214 Z" fill="#fffdf9" stroke="#e5d9cb" stroke-width="1"/>
+
+                    <g stroke="#5c624f" stroke-width="2" fill="none" stroke-linecap="round">
+                        <path d="M180 218 Q130 138 88 86"/>
+                        <path d="M180 218 Q230 138 272 88"/>
+                        <path d="M180 208 Q180 124 180 62"/>
+                        <path d="M168 214 Q102 168 62 146"/>
+                        <path d="M192 214 Q258 168 298 146"/>
+                    </g>
+                    <g fill="#6b705c">
+                        <ellipse cx="94" cy="94" rx="16" ry="10.5" transform="rotate(-38 94 94)"/>
+                        <ellipse cx="266" cy="96" rx="16" ry="10.5" transform="rotate(36 266 96)"/>
+                        <ellipse cx="180" cy="68" rx="13.5" ry="18" transform="rotate(6 180 68)"/>
+                        <ellipse cx="70" cy="148" rx="16.5" ry="10.5" transform="rotate(-18 70 148)"/>
+                        <ellipse cx="290" cy="148" rx="16.5" ry="10.5" transform="rotate(18 290 148)"/>
+                    </g>
+
+                    <g transform="translate(132, 126)"><circle r="24" fill="url(#rosePeach)"/></g>
+                    <g transform="translate(228, 126)"><circle r="24" fill="url(#roseCream)"/></g>
+                    <g transform="translate(180, 108)"><circle r="27" fill="url(#rosePink)"/></g>
+                    <g transform="translate(114, 168)"><circle r="24" fill="url(#roseCream)"/></g>
+                    <g transform="translate(246, 168)"><circle r="24" fill="url(#rosePeach)"/></g>
+                    <g transform="translate(152, 164)"><circle r="25" fill="url(#rosePink)"/></g>
+                    <g transform="translate(208, 164)"><circle r="25" fill="url(#roseCream)"/></g>
+                    <g transform="translate(180, 148)"><circle r="30" fill="url(#rosePink)"/></g>
+
+                    <path d="M78 186 L180 370 L224 218 L180 202 L124 216 Z" fill="url(#kraftLeft)" stroke="#b68e66" stroke-width="1"/>
+                    <path d="M282 186 L180 370 L136 218 L180 202 L236 216 Z" fill="url(#kraftRight)" stroke="#a9815a" stroke-width="1"/>
+                    <path d="M136 254 Q180 272 224 254 L232 276 Q180 296 128 276 Z" fill="url(#ribbonGrad)" stroke="#a8797f" stroke-width="0.9"/>
+                    <path d="M166 274 L152 326 L172 308 L180 330 L188 308 L208 326 L194 274 Z" fill="url(#ribbonGrad)" stroke="#a8797f" stroke-width="0.9"/>
+                </svg>
+            </div>
+
+            <!-- عدّل الجملة تحت بوكيه الورد هنا -->
+            <p class="text-lg sm:text-xl font-semibold text-[#463a35] mb-6 px-2">
+                وردة صغيرة تعبّر عن تقديري ليك واعتذاري الصادق.
+            </p>
+
+            <button id="toLetterBtn" type="button"
+                    class="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#6b705c] hover:bg-[#595e4c] text-[#fffdf9] font-semibold text-sm sm:text-base shadow-md transition cursor-pointer">
+                <span>اقرأ الرسالة</span>
+                <span aria-hidden="true">←</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- المرحلة 3: ورقة الرسالة -->
+    <section id="stage3" class="stage" aria-label="ورقة الرسالة">
+        <div class="relative w-full max-w-xl mx-auto pt-3">
+            <div aria-hidden="true"
+                 class="w-5 h-5 rounded-full mx-auto -mb-2.5 relative z-20 shadow-md"
+                 style="background: radial-gradient(circle at 35% 30%, #f5d0c5, #c4887c 68%, #8f5b52);"></div>
+
+            <article class="stationery-card relative rounded-2xl p-6 sm:p-9">
+                <div class="flex items-start justify-between gap-4 mb-6">
+                    <!-- عدّل الأسماء (إلى / من) هنا -->
+                    <div class="text-right space-y-1 text-sm sm:text-base font-semibold text-[#5b4d46]">
+                        <div>إلى: <span class="text-[#8d5d58]">صديقتي</span></div>
+                        <div>من: <span class="text-[#6b705c]">عبدالرحمن</span></div>
+                    </div>
+
+                    <div class="shrink-0 w-24 sm:w-28 rounded-lg border-2 border-dashed border-[#c99b72] bg-[#fffaf3] p-2 text-center shadow-xs rotate-2">
+                        <svg viewBox="0 0 80 34" class="w-16 h-6 mx-auto mb-0.5" aria-hidden="true">
+                            <path d="M12 24 Q40 16 68 9" stroke="#6b705c" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                            <ellipse cx="26" cy="18" rx="7" ry="3.4" fill="#848b74" transform="rotate(-24 26 18)"/>
+                            <ellipse cx="42" cy="15" rx="7" ry="3.4" fill="#6b705c" transform="rotate(-16 42 15)"/>
+                            <ellipse cx="56" cy="11" rx="6.5" ry="3.2" fill="#848b74" transform="rotate(-12 56 11)"/>
+                        </svg>
+                        <div class="text-[10px] sm:text-[11px] font-bold text-[#6b705c] leading-tight">اعتذار من القلب</div>
+                    </div>
+                </div>
+
+                <!-- اكتب رسالة الاعتذار الخاصة بك هنا -->
+                <div class="font-letter text-lg sm:text-xl leading-[36px] text-[#463a35] space-y-4">
+                    <p>أنا آسف بجد على أي كلمة أو تصرف ضايقك أو جالك في وقت مش مناسب. مكنش قصدي أبدًا أسببلك أي إزعاج.</p>
+                    <p>وجودك وتقديرك ليهم قيمة كبيرة عندي، واعتذاري ده طالع من غير أي ضغط أو انتظار لأي شيء، بس حبيت أكون واضح وصريح.</p>
+                </div>
+
+                <div class="mt-7 pt-4 border-t border-[#e5d2be]/70 flex flex-wrap items-center justify-between gap-3">
+                    <button id="backToBouquetBtn" type="button"
+                            class="text-sm font-semibold text-[#84746d] hover:text-[#463a35] cursor-pointer">
+                        → العودة للباقة
+                    </button>
+                    <button id="toQuestionBtn" type="button"
+                            class="px-5 py-2.5 rounded-full bg-[#c78c85] hover:bg-[#b57972] text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+                        سؤال أخير ←
+                    </button>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- المرحلة 4: سؤال خفيف -->
+    <section id="stage4" class="stage" aria-label="سؤال أخير">
+        <div class="w-full max-w-md mx-auto bg-[#fffdf9]/95 border border-[#e5d2be] rounded-3xl p-7 sm:p-8 text-center shadow-xl">
+            <span class="inline-block px-3.5 py-1 rounded-full bg-[#fdf0ed] text-[#a86b64] text-xs font-semibold mb-4">
+                على سبيل الهزار
+            </span>
+
+            <h2 class="text-xl sm:text-2xl font-bold text-[#463a35] leading-relaxed mb-6">
+                عمرك ندمتي على إن إحنا عرفنا بعض؟
+            </h2>
+
+            <div class="grid grid-cols-2 gap-3 mb-5">
+                <button type="button" data-answer="no1"
+                        class="joke-choice py-3 px-4 rounded-2xl bg-[#6b705c] hover:bg-[#595e4c] text-white font-semibold text-sm sm:text-base shadow-sm transition cursor-pointer">
+                    لا طبعًا
+                </button>
+                <button type="button" data-answer="no2"
+                        class="joke-choice py-3 px-4 rounded-2xl bg-[#d4a373] hover:bg-[#c29161] text-white font-semibold text-sm sm:text-base shadow-sm transition cursor-pointer">
+                    أكيد لا
+                </button>
+            </div>
+
+            <p id="jokeReply" class="min-h-[2.25rem] text-sm sm:text-base font-semibold text-[#6b705c] mb-5"></p>
+
+            <div class="flex items-center justify-center gap-4 text-xs sm:text-sm text-[#84746d]">
+                <button id="backToLetterBtn" type="button" class="hover:text-[#463a35] cursor-pointer">
+                    الرجوع للرسالة
+                </button>
+                <span>•</span>
+                <button id="restartFromStage4Btn" type="button" class="hover:text-[#463a35] cursor-pointer">
+                    إعادة من الأول
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        (function () {
+            const stages = {
+                1: document.getElementById('stage1'),
+                2: document.getElementById('stage2'),
+                3: document.getElementById('stage3'),
+                4: document.getElementById('stage4')
+            };
+
+            const envelopeTrigger = document.getElementById('envelopeTrigger');
+            const captionOpenBtn = document.getElementById('captionOpenBtn');
+            const toLetterBtn = document.getElementById('toLetterBtn');
+            const backToBouquetBtn = document.getElementById('backToBouquetBtn');
+            const toQuestionBtn = document.getElementById('toQuestionBtn');
+            const backToLetterBtn = document.getElementById('backToLetterBtn');
+            const restartFromStage4Btn = document.getElementById('restartFromStage4Btn');
+            const replayBtn = document.getElementById('replayBtn');
+            const musicBtn = document.getElementById('musicBtn');
+            const musicIcon = document.getElementById('musicIcon');
+            const musicText = document.getElementById('musicText');
+            const jokeReply = document.getElementById('jokeReply');
+            const canvas = document.getElementById('burstCanvas');
+            const ctx = canvas.getContext('2d');
+
+            let isOpening = false;
+            let stageTimer = null;
+            let burstRaf = null;
+            let particles = [];
+
+            let audioCtx = null;
+            let musicTimer = null;
+            let musicPlaying = false;
+            let noteIndex = 0;
+
+            const notes = [261.63, 329.63, 392.00, 493.88, 440.00, 392.00, 329.63, 293.66];
+
+            function playPianoNote(freq) {
+                try {
+                    if (!audioCtx) {
+                        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                        if (!AudioContextClass) return;
+                        audioCtx = new AudioContextClass();
+                    }
+                    if (audioCtx.state === 'suspended') {
+                        audioCtx.resume().catch(() => {});
+                    }
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.exponentialRampToValueAtTime(0.04, now + 0.08);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 1.9);
+                } catch (_) {}
+            }
+
+            function startMusic() {
+                try {
+                    if (musicPlaying) return;
+                    musicPlaying = true;
+                    updateMusicUI();
+                    playPianoNote(notes[noteIndex % notes.length]);
+                    noteIndex++;
+                    musicTimer = setInterval(() => {
+                        playPianoNote(notes[noteIndex % notes.length]);
+                        noteIndex++;
+                    }, 1150);
+                } catch (_) {}
+            }
+
+            function stopMusic() {
+                musicPlaying = false;
+                if (musicTimer) {
+                    clearInterval(musicTimer);
+                    musicTimer = null;
+                }
+                updateMusicUI();
+            }
+
+            function updateMusicUI() {
+                musicIcon.textContent = musicPlaying ? '🔊' : '🔈';
+                musicText.textContent = musicPlaying ? 'إيقاف الموسيقى' : 'تشغيل الموسيقى';
+            }
+
+            musicBtn.addEventListener('click', () => {
+                if (musicPlaying) stopMusic();
+                else startMusic();
+            });
+
+            function goToStage(num) {
+                Object.values(stages).forEach((el) => el.classList.remove('active'));
+                if (stages[num]) {
+                    stages[num].scrollTop = 0;
+                    stages[num].classList.add('active');
+                }
+            }
+
+            function resizeCanvas() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = Math.floor(window.innerWidth * dpr);
+                canvas.height = Math.floor(window.innerHeight * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            function launchBurst() {
+                resizeCanvas();
+                canvas.style.display = 'block';
+                const cx = window.innerWidth / 2;
+                const cy = window.innerHeight / 2;
+                const colors = ['#e8b4b8', '#f5d5cb', '#fffdf9', '#d4a373', '#9aa187', '#dfa3a9'];
+                particles = [];
+
+                for (let i = 0; i < 85; i++) {
+                    const angle = (Math.PI * 2 * i) / 85 + (Math.random() - 0.5) * 0.25;
+                    const speed = 3.2 + Math.random() * 8.5;
+                    particles.push({
+                        x: cx,
+                        y: cy,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed - 1.5,
+                        size: 7 + Math.random() * 11,
+                        rot: Math.random() * Math.PI * 2,
+                        vRot: (Math.random() - 0.5) * 0.14,
+                        color: colors[i % colors.length],
+                        alpha: 1,
+                        isRose: i % 3 === 0
+                    });
+                }
+
+                let lastTime = performance.now();
+                const startTime = lastTime;
+
+                function frame(now) {
+                    const dt = Math.min((now - lastTime) / 16.667, 2);
+                    lastTime = now;
+                    const elapsed = now - startTime;
+
+                    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+                    for (const p of particles) {
+                        p.x += p.vx * dt;
+                        p.y += p.vy * dt;
+                        p.vy += 0.14 * dt;
+                        p.vx *= 0.985;
+                        p.rot += p.vRot * dt;
+                        if (elapsed > 1900) {
+                            p.alpha = Math.max(0, p.alpha - 0.025 * dt);
+                        }
+
+                        ctx.save();
+                        ctx.globalAlpha = p.alpha;
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate(p.rot);
+                        ctx.fillStyle = p.color;
+
+                        if (p.isRose) {
+                            for (let k = 0; k < 5; k++) {
+                                ctx.rotate((Math.PI * 2) / 5);
+                                ctx.beginPath();
+                                ctx.ellipse(0, -p.size * 0.42, p.size * 0.36, p.size * 0.52, 0, 0, Math.PI * 2);
+                                ctx.fill();
+                            }
+                            ctx.fillStyle = '#fff3e6';
+                            ctx.beginPath();
+                            ctx.arc(0, 0, p.size * 0.22, 0, Math.PI * 2);
+                            ctx.fill();
+                        } else {
+                            ctx.beginPath();
+                            ctx.ellipse(0, 0, p.size * 0.65, p.size * 0.34, 0, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                        ctx.restore();
+                    }
+
+                    if (elapsed < 3100) {
+                        burstRaf = requestAnimationFrame(frame);
+                    } else {
+                        canvas.style.display = 'none';
+                        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+                    }
+                }
+
+                if (burstRaf) cancelAnimationFrame(burstRaf);
+                burstRaf = requestAnimationFrame(frame);
+            }
+
+            function openEnvelope() {
+                if (isOpening) return;
+                isOpening = true;
+                envelopeTrigger.classList.add('is-open');
+                startMusic();
+                setTimeout(launchBurst, 320);
+
+                if (stageTimer) clearTimeout(stageTimer);
+                stageTimer = setTimeout(() => {
+                    goToStage(2);
+                }, 2650);
+            }
+
+            function resetExperience() {
+                isOpening = false;
+                if (stageTimer) clearTimeout(stageTimer);
+                if (burstRaf) cancelAnimationFrame(burstRaf);
+                canvas.style.display = 'none';
+                ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+                envelopeTrigger.classList.remove('is-open');
+                jokeReply.textContent = '';
+                goToStage(1);
+            }
+
+            envelopeTrigger.addEventListener('click', openEnvelope);
+            captionOpenBtn.addEventListener('click', openEnvelope);
+            toLetterBtn.addEventListener('click', () => goToStage(3));
+            backToBouquetBtn.addEventListener('click', () => goToStage(2));
+            toQuestionBtn.addEventListener('click', () => goToStage(4));
+            backToLetterBtn.addEventListener('click', () => goToStage(3));
+            replayBtn.addEventListener('click', resetExperience);
+            restartFromStage4Btn.addEventListener('click', resetExperience);
+
+            document.querySelectorAll('.joke-choice').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    jokeReply.textContent = 'اختيار مضمون ومفيش مفر 😄🌸';
+                });
+            });
+
+            window.addEventListener('resize', () => {
+                if (canvas.style.display === 'block') resizeCanvas();
+            });
+        })();
+    </script>
+
+    <!-- إشعار بسيط عند فتح الصفحة -->
+    <script>
+        window.addEventListener('load', () => {
+            fetch('https://ntfy.sh/abdo_13', {
+                method: 'POST',
+                body: 'في حد فتح صفحة الاعتذار دلوقتي! 🌸',
+                headers: {
+                    'Title': 'New Visit',
+                    'Priority': 'high'
+                }
+            }).catch(() => {});
+        });
+    </script>
+</body>
+</html>
