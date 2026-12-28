@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اعتذار من القلب وباقة ورد</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        :root {
+            --bg-warm: #fdf6f0;
+            --accent-kraft: #d4a373;
+            --accent-blush: #e8b4b8;
+            --accent-sage: #6b705c;
+            --ink: #463a35;
+            --muted: #84746d;
+            --paper: #fffdf9;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-warm);
+            color: var(--ink);
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(circle at 12% 16%, rgba(232, 180, 184, 0.34) 0%, transparent 40%),
+                radial-gradient(circle at 88% 82%, rgba(212, 163, 115, 0.25) 0%, transparent 42%),
+                radial-gradient(circle at 78% 18%, rgba(107, 112, 92, 0.14) 0%, transparent 34%),
+                radial-gradient(circle at 20% 84%, rgba(232, 180, 184, 0.24) 0%, transparent 38%);
+        }
+
+        .font-letter { font-family: 'Amiri', Georgia, serif; }
+
+        #burstCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 40;
+            display: none;
+        }
+
+        .stage {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4.5rem 1rem 2rem;
+            overflow-y: auto;
+            opacity: 0;
+            transform: translateY(20px) scale(0.97);
+            pointer-events: none;
+            transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 10;
+        }
+
+        .stage.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+            z-index: 20;
+        }
+
+        .envelope-scene { perspective: 1100px; }
+
+        .envelope-btn {
+            cursor: pointer;
+            display: block;
+            width: 100%;
+            background: transparent;
+            border: 0;
+            padding: 0;
+            filter: drop-shadow(0 20px 34px rgba(110, 78, 60, 0.16));
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .envelope-btn:hover { transform: translateY(-5px) scale(1.02); }
+        .envelope-btn:active { transform: translateY(-1px) scale(0.985); }
+
+        .envelope-flap {
+            transform-origin: 160px 44px;
+            transition: transform 0.85s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .envelope-btn.is-open .envelope-flap { transform: rotateX(175deg); }
+
+        .hint-pulse { animation: hintPulse 2.4s ease-in-out infinite; }
+        @keyframes hintPulse {
+            0%, 100% { opacity: 0.72; transform: translateY(0); }
+            50% { opacity: 1; transform: translateY(-3px); }
+        }
+
+        .bouquet-float { animation: bouquetFloat 5s ease-in-out infinite; }
+        @keyframes bouquetFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-7px); }
+        }
+
+        .stationery-card {
+            background-color: var(--paper);
+            background-image:
+                repeating-linear-gradient(
+                    to bottom,
+                    transparent 0px,
+                    transparent 35px,
+                    rgba(212, 163, 115, 0.24) 36px
+                ),
+                radial-gradient(circle at top left, rgba(232, 180, 184, 0.18), transparent 55%),
+                radial-gradient(circle at bottom right, rgba(212, 163, 115, 0.15), transparent 55%);
+            box-shadow:
+                0 22px 48px rgba(84, 62, 50, 0.14),
+                0 4px 12px rgba(84, 62, 50, 0.06),
+                inset 0 0 0 1px rgba(212, 163, 115, 0.35);
+            transform: rotate(-0.8deg);
+            transition: transform 0.45s ease;
+        }
+
+        .stationery-card:hover { transform: rotate(0deg); }
+
+        .floating-ctrl {
+            background: rgba(255, 253, 249, 0.88);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(212, 163, 115, 0.45);
+            color: var(--accent-sage);
+            box-shadow: 0 6px 18px rgba(90, 68, 56, 0.1);
+            transition: all 0.25s ease;
+        }
+
+        .floating-ctrl:hover {
+            background: #ffffff;
+            border-color: var(--accent-kraft);
+            transform: translateY(-1px);
+        }
+
+        /* ===== الانتقالات السينمائية بين الصفحات ===== */
+        .stage {
+            height: 100vh;
+            height: 100dvh;
+            justify-content: flex-start;
+            overflow-x: hidden;
+            visibility: hidden;
+            transform: perspective(1200px) translate3d(0, 26px, -90px) scale(0.97);
+            transition: opacity 0.8s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.9s;
+        }
+        .stage.active {
+            visibility: visible;
+            transform: none;
+            transition: opacity 0.8s ease 0.15s, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s, visibility 0s;
+        }
+        /* توسيط آمن: لو المحتوى أطول من الشاشة يفضل قابل للتمرير من أوله */
+        .stage > * { margin-top: auto; margin-bottom: auto; flex-shrink: 0; }
+
+        /* ===== عنوان الصفحة الأولى ===== */
+        .hey-title {
+            font-size: clamp(2.2rem, 11vw, 3.2rem);
+            font-weight: 700;
+            line-height: 1.5;
+            margin: 0 0 1.25rem;
+            white-space: nowrap;
+            color: #b86b62;
+            text-shadow: 0 3px 0 #fffdf9, 0 8px 18px rgba(184, 107, 98, 0.28);
+            animation: heyWiggle 3.2s ease-in-out infinite;
+        }
+        @keyframes heyWiggle {
+            0%, 70%, 100% { transform: rotate(-2deg) scale(1); }
+            76% { transform: rotate(3deg) scale(1.06); }
+            82% { transform: rotate(-4deg) scale(1.06); }
+            88% { transform: rotate(2deg) scale(1.03); }
+        }
+
+        /* ===== بتلات متطايرة (خلف المحتوى دايمًا) ===== */
+        #petals { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 17; }
+        .stage.active { z-index: 20; }
+        .petal {
+            position: absolute;
+            top: -30px;
+            border-radius: 80% 0 70% 45%;
+            opacity: 0;
+            animation: petalFall linear infinite;
+        }
+        @keyframes petalFall {
+            0%   { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+            10%  { opacity: 0.6; }
+            50%  { transform: translate3d(34px, 55vh, 0) rotate(180deg); }
+            90%  { opacity: 0.5; }
+            100% { transform: translate3d(-12px, 108vh, 0) rotate(340deg); opacity: 0; }
+        }
+
+        /* ===== الصفحة الثالثة: الوردة اللي وقعت ===== */
+        .glow-btn {
+            background: linear-gradient(135deg, #c78c85, #b86b62);
+            color: #fffdf9;
+            animation: glow 2.4s ease-in-out infinite;
+        }
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 10px rgba(217, 140, 132, 0.45), 0 6px 16px rgba(150, 79, 71, 0.2); }
+            50% { box-shadow: 0 0 28px rgba(232, 160, 166, 0.95), 0 6px 16px rgba(150, 79, 71, 0.2); }
+        }
+        .rose-scene { width: 100%; max-width: 34rem; margin-left: auto; margin-right: auto; text-align: center; }
+        .rose-box { position: relative; width: min(94vw, 30rem, 58vh); aspect-ratio: 1; margin: 0 auto; opacity: 0; }
+        .rose-box::before {
+            content: "";
+            position: absolute;
+            inset: 6%;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(232, 180, 184, 0.5), transparent 68%);
+        }
+        #roseCanvas { position: relative; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
+        #roseCanvas:active { cursor: grabbing; }
+        #roseFallback { position: relative; width: 100%; height: 100%; display: none; }
+        #stage3.active .rose-box { animation: roseFall 2.2s cubic-bezier(0.3, 0.7, 0.3, 1) 0.2s forwards; }
+        @keyframes roseFall {
+            0% { opacity: 0; transform: translateY(-70vh) rotate(-55deg) scale(0.6); }
+            20% { opacity: 1; }
+            68% { opacity: 1; transform: translateY(22px) rotate(8deg) scale(1.02); }
+            84% { transform: translateY(-10px) rotate(-3deg) scale(1); }
+            100% { opacity: 1; transform: none; }
+        }
+        .rose-caption, #toMessageBtn { opacity: 0; }
+        .rose-caption { font-size: clamp(1.15rem, 5vw, 1.45rem); line-height: 2; font-weight: 700; }
+        #stage3.active .rose-caption { animation: inkIn 1s ease 2.4s forwards; }
+        #stage3.active #toMessageBtn {
+            animation: inkIn 0.9s ease 3.8s forwards, glow 2.4s ease-in-out 4.7s infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .rose-box, .rose-caption, #toMessageBtn { opacity: 1 !important; animation: none !important; }
+        }
+
+        /* ===== الصفحة الرابعة: الرسالة ===== */
+        .letter-wrap { position: relative; width: 100%; max-width: 36rem; margin-left: auto; margin-right: auto; }
+        .letter-env {
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            width: 220px;
+            margin: -75px 0 0 -110px;
+            opacity: 0;
+            pointer-events: none;
+            filter: drop-shadow(0 16px 28px rgba(110, 78, 60, 0.2));
+        }
+        .letter-env .lf { transform-origin: 110px 14px; }
+        #stage4.opening .letter-env { animation: envIn 2s ease forwards; }
+        #stage4.opening .letter-env .lf { animation: envFlapOpen 0.8s ease 0.6s forwards; }
+        #stage4.opening .letter-env .lp { animation: paperOut 0.8s ease 1.1s forwards; }
+        @keyframes envIn {
+            0% { opacity: 0; transform: translateY(26px) scale(0.8); }
+            20%, 75% { opacity: 1; transform: none; }
+            100% { opacity: 0; transform: translateY(20px) scale(1.12); }
+        }
+        @keyframes envFlapOpen { to { transform: scaleY(-1); } }
+        @keyframes paperOut { to { transform: translateY(-46px); } }
+
+        .letter-paper { opacity: 0; transform-origin: top center; }
+        #stage4.opening .letter-paper { animation: unfold 1.5s cubic-bezier(0.22, 1, 0.36, 1) 1.7s both; }
+        @keyframes unfold {
+            0% { opacity: 0; transform: perspective(1200px) rotateX(-70deg) scaleY(0.4); }
+            30% { opacity: 1; }
+            100% { opacity: 1; transform: perspective(1200px) rotateX(0deg) scaleY(1); }
+        }
+        .letter-paper .stationery-card {
+            background-image:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .42 0 0 0 0 .3 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E"),
+                repeating-linear-gradient(to bottom, transparent 0px, transparent 35px, rgba(212, 163, 115, 0.2) 36px),
+                radial-gradient(circle at top left, rgba(232, 180, 184, 0.18), transparent 55%),
+                radial-gradient(circle at bottom right, rgba(212, 163, 115, 0.15), transparent 55%);
+            background-color: #fff9ee;
+            transform: rotate(-0.4deg);
+        }
+        .letter-text { font-family: 'Amiri', Georgia, serif; font-size: 1.2rem; line-height: 36px; color: #463a35; }
+        @media (min-width: 640px) { .letter-text { font-size: 1.35rem; } }
+        .letter-text p { margin: 0 0 36px; opacity: 0; }
+        #stage4.opening .letter-text p { animation: inkIn 1.2s ease 2.7s forwards; }
+        #stage4.opening .letter-text p + p { animation-delay: 3.2s; }
+        @keyframes inkIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+        /* ===== الصفحة الخامسة: الأمنية ===== */
+        #stage5 {
+            background:
+                radial-gradient(circle at 50% 45%, rgba(255, 253, 249, 0.95), transparent 55%),
+                linear-gradient(160deg, #fdf6f0 0%, #f8e1e2 55%, #fbeee6 100%);
+        }
+        /* البتلات فوق خلفية الصفحة الأخيرة */
+        #petals.ending { z-index: 25; }
+        .corner { position: fixed; width: clamp(110px, 30vw, 230px); pointer-events: none; opacity: 0.85; }
+        .corner.tl { top: 0; left: 0; transform: translate(-6%, 22%); }
+        .corner.br { bottom: 0; right: 0; transform: rotate(180deg) translate(-6%, -6%); }
+        .corner.tr { top: 0; right: 0; transform: scaleX(-1) scale(0.65) translate(-10%, 55%); }
+        .corner.bl { bottom: 0; left: 0; transform: scaleY(-1) scale(0.65); transform-origin: center; }
+        .wish {
+            max-width: 34rem;
+            text-align: center;
+            padding: 0 1rem;
+            font-family: 'Amiri', Georgia, serif;
+            font-weight: 700;
+            font-size: clamp(2rem, 8vw, 3.1rem);
+            line-height: 2;
+            color: #6e4a45;
+            opacity: 0;
+        }
+        #stage5.active .wish { animation: wishIn 3.5s ease 0.8s forwards, wishGlow 7s ease-in-out 4.3s infinite; }
+        @keyframes wishIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+        @keyframes wishGlow {
+            0%, 100% { opacity: 1; transform: translateY(0); text-shadow: 0 0 6px rgba(232, 180, 184, 0.3); }
+            50% { opacity: 1; transform: translateY(-5px); text-shadow: 0 0 22px rgba(232, 160, 166, 0.75); }
+        }
+
+        button:focus-visible { outline: 3px solid #b86b62; outline-offset: 3px; }
+
+        /* ===== تقليل الحركة ===== */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-delay: 0ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.2s !important;
+                transition-delay: 0s !important;
+            }
+            #petals { display: none; }
+            .petal { animation: none !important; }
+            .wish { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-[#e8b4b8]/40 selection:text-[#463a35]">
+
+    <button id="musicBtn" type="button" aria-label="تشغيل أو كتم الموسيقى"
+            class="floating-ctrl fixed top-4 left-4 z-50 flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold cursor-pointer">
+        <span id="musicIcon" aria-hidden="true">🔈</span>
+        <span id="musicText" class="hidden sm:inline">تشغيل الموسيقى</span>
+    </button>
+
+    <button id="replayBtn" type="button" aria-label="إعادة التجربة من البداية" title="إعادة من البداية"
+            class="floating-ctrl fixed top-4 right-4 z-50 w-10 h-10 rounded-full flex items-center justify-center text-lg font-bold cursor-pointer">
+        ↻
+    </button>
+
+    <canvas id="burstCanvas" aria-hidden="true"></canvas>
+    <div id="petals" aria-hidden="true"></div>
+
+    <!-- المرحلة 1: الظرف -->
+    <section id="stage1" class="stage active" aria-label="الظرف">
+        <div class="envelope-scene w-72 sm:w-80 mx-auto text-center">
+            <h1 class="hey-title">هيححححححححح</h1>
+            <button id="envelopeTrigger" type="button" aria-label="اضغطي على الظرف عشان يتفتح" class="envelope-btn">
+                <svg viewBox="0 0 320 220" class="w-full h-auto block select-none" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="envBody" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#fffdf9"/>
+                            <stop offset="100%" stop-color="#f2e6d8"/>
+                        </linearGradient>
+                        <linearGradient id="envFlap" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#faf3ea"/>
+                            <stop offset="100%" stop-color="#eadbc8"/>
+                        </linearGradient>
+                        <radialGradient id="sealGrad" cx="35%" cy="32%" r="70%">
+                            <stop offset="0%" stop-color="#d98c84"/>
+                            <stop offset="65%" stop-color="#b86b62"/>
+                            <stop offset="100%" stop-color="#964f47"/>
+                        </radialGradient>
+                    </defs>
+
+                    <rect x="16" y="42" width="288" height="160" rx="12" fill="url(#envBody)" stroke="#d9c2ab" stroke-width="1.5"/>
+                    <path d="M18 200 L160 112 L302 200 Z" fill="#efe2d2" stroke="#dbc5ad" stroke-width="1"/>
+                    <path d="M18 44 L160 134 L18 200 Z" fill="#f7efe5" opacity="0.7"/>
+                    <path d="M302 44 L160 134 L302 200 Z" fill="#f7efe5" opacity="0.7"/>
+
+                    <g class="envelope-flap">
+                        <path d="M16 44 Q160 154 304 44 L304 49 Q160 159 16 49 Z" fill="rgba(120, 86, 65, 0.12)"/>
+                        <path d="M18 44 L160 138 L302 44 Z" fill="url(#envFlap)" stroke="#d4bca2" stroke-width="1.3"/>
+                        <g id="waxSeal">
+                            <circle cx="160" cy="134" r="19" fill="url(#sealGrad)"/>
+                            <circle cx="160" cy="134" r="14.5" fill="none" stroke="#f7e7e2" stroke-width="1" opacity="0.75"/>
+                            <path d="M153 141 Q160 134 167 126" stroke="#fdf6f0" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+                            <ellipse cx="158" cy="133" rx="4.2" ry="2.2" fill="#fdf6f0" transform="rotate(-40 158 133)"/>
+                            <ellipse cx="163" cy="137" rx="4" ry="2.1" fill="#fdf6f0" transform="rotate(15 163 137)"/>
+                        </g>
+                    </g>
+                </svg>
+            </button>
+
+            <button id="captionOpenBtn" type="button"
+                    class="hint-pulse mt-7 text-[#6b705c] text-base sm:text-lg font-semibold bg-transparent border-0 cursor-pointer">
+                اضغطي على الظرف عشان يتفتح
+            </button>
+            <p class="mt-1.5 text-xs text-[#9c8b82]">رسالة اعتذار وتقدير بسيطة</p>
+        </div>
+    </section>
+
+    <!-- المرحلة 2: بوكيه الورد -->
+    <section id="stage2" class="stage" aria-label="باقة الورد">
+        <div class="w-full max-w-lg mx-auto text-center">
+            <span class="inline-block px-4 py-1 rounded-full bg-white/75 border border-[#e8d6c4] text-[#6b705c] text-xs font-semibold mb-4 shadow-xs">
+                باقة ورد تقدير واعتذار
+            </span>
+
+            <div class="bouquet-float w-64 sm:w-80 mx-auto mb-5 drop-shadow-[0_22px_32px_rgba(95,70,55,0.16)]">
+                <canvas id="bouquetCanvas" class="w-full h-auto block" role="img" aria-label="باقة ورد باستيل"></canvas>
+            </div>
+
+            <!-- عدّل الجملة تحت بوكيه الورد هنا -->
+            <p class="text-lg sm:text-xl font-semibold text-[#463a35] mb-6 px-2">
+                دي هدية صغيرة كبداية، طبعًا لو عملتها في الحقيقة كنت هسمع ربع مشكل تاني 😂
+            </p>
+
+            <button id="toMindBtn" type="button"
+                    class="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#6b705c] hover:bg-[#595e4c] text-[#fffdf9] font-semibold text-sm sm:text-base shadow-md transition cursor-pointer">
+                <span>إيه ده؟ في حاجة وقعت 👀</span>
+                <span aria-hidden="true">←</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- المرحلة 3: الوردة اللي وقعت من البوكيه -->
+    <section id="stage3" class="stage" aria-label="وردة وقعت من البوكيه">
+        <div class="rose-scene">
+            <div class="rose-box">
+                <canvas id="roseCanvas" role="img" aria-label="وردة روز مجسمة، اسحبي عشان تلفيها"></canvas>
+                <canvas id="roseFallback" aria-hidden="true"></canvas>
+            </div>
+            <p class="rose-caption text-[#463a35] px-3 mb-1">أوبس! وقعت من البوكيه 😅<br>عمومًا، بحسك شبهها جدًا 🥰</p>
+            <p class="text-xs text-[#9c8b82] mb-4">اسحبي الوردة لو حابة تلفيها</p>
+            <button id="toMessageBtn" type="button" class="glow-btn px-8 py-3.5 rounded-full font-bold text-base sm:text-lg cursor-pointer">
+                دي رسالة مهمة
+            </button>
+        </div>
+    </section>
+
+    <!-- المرحلة 4: الرسالة المهمة -->
+    <section id="stage4" class="stage" aria-label="رسالة مهمة">
+        <svg class="letter-env" viewBox="0 0 220 150" aria-hidden="true">
+            <rect x="10" y="14" width="200" height="124" rx="9" fill="#eadbc8"/>
+            <g class="lp"><rect x="28" y="26" width="164" height="100" rx="4" fill="#fffdf9" stroke="#e5d9cb"/>
+                <path d="M48 50h124M48 66h124M48 82h92" stroke="#dcc3a4" stroke-width="2"/></g>
+            <path d="M10 16 L110 90 L210 16 L210 130 Q210 138 201 138 L19 138 Q10 138 10 130 Z" fill="#f7efe5" stroke="#d9c2ab"/>
+            <g class="lf"><path d="M10 16 L110 88 L210 16 Z" fill="#f2e6d8" stroke="#d4bca2"/>
+                <circle cx="110" cy="80" r="13" fill="#b86b62"/><circle cx="110" cy="80" r="9" fill="none" stroke="#f7e7e2"/></g>
+        </svg>
+
+        <div class="letter-wrap">
+            <div class="letter-paper relative pt-3">
+                <div aria-hidden="true"
+                     class="w-9 h-9 rounded-full mx-auto -mb-4 relative z-20 shadow-md flex items-center justify-center text-[#fdf0ed] text-base"
+                     style="background: radial-gradient(circle at 35% 30%, #f5d0c5, #c4887c 68%, #8f5b52);">❀</div>
+
+                <article class="stationery-card relative rounded-2xl px-6 py-8 sm:px-10 sm:py-10">
+
+
+                    <div class="letter-text">
+                        <p>إزيك؟ عاملة إيه؟ أنا عارف إني ممكن أكون ضايقتك، وآسف على ده، بس ده تمسك بيكي عشان احترمت وحبيت شخصيتك.</p>
+                        <p>أنا عايزك، وناوي أشتغل على نفسي لحد ما أقدر أدخل البيت من بابه. مش هطلب منك توقفي حياتك عشاني، بس حبيت تعرفي نيتي.</p>
+                        <p>ودي رسالة أخيرة في الموضوع ده، عشان أعرف هل ليا مكان ولا لأ. لو آه فده هيفرق معايا جدًا، ولو لأ هحترم ده ومش هضايقك تاني. بس ده سؤال مهم ليا، حبيت أكون واضح زي ما بتقولي 😂 (شفتي؟ طلعت بسمع الكلام)</p>
+                        <p>وأيًّا كان قرارك، فده حقك وهحترمه، ومش هيتغير أي حاجة في تعاملنا في الكلية أو بره. وفي الآخر، انتي إنسانة كويسة ومحترمة، وعمري ما ندمت إني عرفتك، ولا هندم 🌸</p>
+                    </div>
+
+                    <div class="pt-3 border-t border-[#e5d2be]/70 text-left">
+                        <button id="toWishBtn" type="button"
+                                class="px-6 py-2.5 rounded-full bg-[#c78c85] hover:bg-[#b57972] text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+                            كمّلي
+                        </button>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- المرحلة 5: الأمنية الأخيرة -->
+    <section id="stage5" class="stage" aria-label="أمنية أخيرة">
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+            <symbol id="spray" viewBox="0 0 200 200">
+                <path d="M0 40 Q70 50 110 120 M0 90 Q40 100 55 165 M20 0 Q100 20 165 55" stroke="#8b917a" stroke-width="2" fill="none"/>
+                <g fill="#9aa187">
+                    <ellipse cx="62" cy="52" rx="15" ry="7" transform="rotate(-30 62 52)"/>
+                    <ellipse cx="40" cy="126" rx="14" ry="7" transform="rotate(35 40 126)"/>
+                    <ellipse cx="116" cy="26" rx="15" ry="7" transform="rotate(-10 116 26)"/>
+                </g>
+                <g fill="#e8b4b8">
+                    <g id="bloom"><circle cx="110" cy="107" r="13"/><circle cx="123" cy="118" r="13"/><circle cx="117" cy="133" r="13"/><circle cx="101" cy="132" r="13"/><circle cx="96" cy="117" r="13"/><circle cx="110" cy="121" r="8" fill="#fff3e6"/></g>
+                </g>
+                <g fill="#f0c5ab"><circle cx="165" cy="55" r="14"/><circle cx="165" cy="55" r="7" fill="#fce8d9"/></g>
+                <g fill="#cc8d93"><circle cx="55" cy="167" r="11"/><circle cx="55" cy="167" r="5" fill="#fce8ea"/></g>
+                <g fill="#f8f1e8" stroke="#d9c2ab"><circle cx="30" cy="48" r="10"/></g>
+            </symbol>
+        </svg>
+        <svg class="corner tl" viewBox="0 0 200 200" aria-hidden="true"><use href="#spray"/></svg>
+        <svg class="corner br" viewBox="0 0 200 200" aria-hidden="true"><use href="#spray"/></svg>
+        <p class="wish">ربنا يكرمك ويكتبلك الخير دايمًا</p>
+    </section>
+
+    <script>
+        /* ================= رسم الورد الطبيعي ================= */
+        const Flora = (function () {
+            let seed = 7;
+            const rnd = (a = 0, b = 1) => { seed = (seed * 16807) % 2147483647; return a + (seed / 2147483647) * (b - a); };
+            const TAU = Math.PI * 2;
+            // [ظل غامق, لون أساسي, حافة فاتحة]
+            const tones = {
+                pink:  ['#a94f62', '#e397a2', '#fbdde0'],
+                blush: ['#8f3a4c', '#c96b7b', '#efb3ba'],
+                peach: ['#b86a4a', '#efad8c', '#ffe3d1'],
+                cream: ['#bfa183', '#f1e3d0', '#fffdf8'],
+                white: ['#c9bcae', '#f6f1ea', '#ffffff']
+            };
+
+            function petal(c, r, width, tone) {
+                const g = c.createRadialGradient(0, 0, r * 0.1, 0, 0, r * 1.05);
+                g.addColorStop(0, tone[0]);
+                g.addColorStop(0.55, tone[1]);
+                g.addColorStop(1, tone[2]);
+                const w = r * width, dip = rnd(0.9, 1.02);
+                c.beginPath();
+                c.moveTo(0, 0);
+                c.bezierCurveTo(-w * 0.55, -r * 0.1, -w * 1.05, -r * 0.65, -w * 0.62, -r * 0.93);
+                c.bezierCurveTo(-w * 0.35, -r * 1.1, -w * 0.08, -r * dip, 0, -r * dip);
+                c.bezierCurveTo(w * 0.12, -r * 1.02, w * 0.42, -r * 1.09, w * 0.66, -r * 0.9);
+                c.bezierCurveTo(w * 1.05, -r * 0.62, w * 0.55, -r * 0.1, 0, 0);
+                c.fillStyle = g;
+                c.fill();
+                c.shadowColor = 'transparent';
+                c.strokeStyle = 'rgba(255,255,255,0.45)';
+                c.lineWidth = Math.max(0.6, r * 0.018);
+                c.stroke();
+            }
+
+            function ring(c, count, r, width, tone, turn) {
+                for (let i = 0; i < count; i++) {
+                    c.save();
+                    c.rotate(turn + (i / count) * TAU + rnd(-0.18, 0.18));
+                    c.shadowColor = 'rgba(90,35,45,0.33)';
+                    c.shadowBlur = r * 0.16;
+                    c.shadowOffsetY = r * 0.03;
+                    petal(c, r * rnd(0.92, 1.05), width, tone);
+                    c.restore();
+                }
+            }
+
+            function rose(c, x, y, r, name) {
+                const tone = tones[name];
+                c.save();
+                c.translate(x, y);
+                const spin = rnd(0, TAU);
+                ring(c, 5, r, 0.78, tone, spin);
+                ring(c, 5, r * 0.82, 0.76, tone, spin + 0.62);
+                ring(c, 5, r * 0.65, 0.74, tone, spin + 0.15);
+                ring(c, 4, r * 0.5, 0.8, tone, spin + 0.9);
+                // قلب الوردة: بتلات ملفوفة حلزونيًا
+                const core = c.createRadialGradient(0, 0, 0, 0, 0, r * 0.34);
+                core.addColorStop(0, tone[0]);
+                core.addColorStop(1, tone[1]);
+                c.fillStyle = core;
+                c.beginPath(); c.arc(0, 0, r * 0.3, 0, TAU); c.fill();
+                // بتلات داخلية مقوّسة ومتراكبة (مش خطوط دائرية)
+                for (let i = 0; i < 14; i++) {
+                    const k = i / 14;
+                    const rr = r * (0.4 - 0.33 * k) * rnd(0.9, 1.1), a = spin + i * 2.4, span = rnd(1.1, 1.7);
+                    const ox = Math.cos(a + 3.14) * r * 0.035, oy = Math.sin(a + 3.14) * r * 0.035;
+                    const deep = r * (0.17 - 0.1 * k);
+                    const mx = ox + Math.cos(a) * (rr - deep), my = oy + Math.sin(a) * (rr - deep);
+                    const g = c.createRadialGradient(ox, oy, Math.max(0, rr - deep), ox, oy, rr * 1.12);
+                    g.addColorStop(0, tone[0]);
+                    g.addColorStop(0.6, tone[1]);
+                    g.addColorStop(1, tone[2]);
+                    c.save();
+                    c.shadowColor = 'rgba(90,35,45,0.4)';
+                    c.shadowBlur = r * 0.07;
+                    c.beginPath();
+                    c.arc(ox, oy, rr, a - span, a + span);
+                    c.quadraticCurveTo(mx + Math.cos(a + 1.57) * rr * 0.2, my + Math.sin(a + 1.57) * rr * 0.2,
+                        ox + Math.cos(a - span) * rr, oy + Math.sin(a - span) * rr);
+                    c.fillStyle = g;
+                    c.fill();
+                    c.restore();
+                }
+                c.restore();
+            }
+
+            function blossom(c, x, y, r, name) {
+                const tone = tones[name];
+                c.save();
+                c.translate(x, y);
+                const spin = rnd(0, TAU);
+                ring(c, 6, r, 0.6, tone, spin);
+                ring(c, 5, r * 0.6, 0.66, tone, spin + 0.5);
+                for (let i = 0; i < 26; i++) {
+                    const a = rnd(0, TAU), d = Math.sqrt(rnd()) * r * 0.24;
+                    c.fillStyle = i % 3 ? '#e2b35e' : '#8a5a2b';
+                    c.beginPath(); c.arc(Math.cos(a) * d, Math.sin(a) * d, r * 0.038, 0, TAU); c.fill();
+                }
+                c.restore();
+            }
+
+            function leaf(c, x, y, len, angle) {
+                c.save();
+                c.translate(x, y);
+                c.rotate(angle);
+                const w = len * 0.3;
+                const g = c.createLinearGradient(-w, 0, w, 0);
+                g.addColorStop(0, '#56654a'); g.addColorStop(0.5, '#8a9b74'); g.addColorStop(1, '#66755a');
+                c.fillStyle = g;
+                c.beginPath();
+                c.moveTo(0, len / 2);
+                c.bezierCurveTo(-w * 1.5, len * 0.2, -w, -len * 0.3, 0, -len / 2);
+                c.bezierCurveTo(w, -len * 0.3, w * 1.5, len * 0.2, 0, len / 2);
+                c.fill();
+                c.strokeStyle = 'rgba(226,232,205,0.6)';
+                c.lineWidth = Math.max(0.7, len * 0.014);
+                c.beginPath();
+                c.moveTo(0, len / 2); c.quadraticCurveTo(len * 0.03, 0, 0, -len * 0.42);
+                for (let k = -0.2; k <= 0.25; k += 0.15) {
+                    c.moveTo(0, len * k); c.lineTo(-w * 0.7, len * (k - 0.14));
+                    c.moveTo(0, len * k); c.lineTo(w * 0.7, len * (k - 0.14));
+                }
+                c.stroke();
+                c.restore();
+            }
+
+            function sprite(size, paint) {
+                const el = document.createElement('canvas');
+                el.width = el.height = size;
+                paint(el.getContext('2d'), size / 2);
+                return el;
+            }
+
+            function sprites() {
+                seed = 21;
+                const flowers = ['pink', 'blush', 'peach', 'cream'].map((n) => sprite(260, (c, m) => {
+                    leaf(c, m - 82, m + 52, 110, -2.1);
+                    leaf(c, m + 86, m - 40, 96, 1.1);
+                    rose(c, m, m, 100, n);
+                }));
+                ['white', 'pink'].forEach((n) => flowers.push(sprite(200, (c, m) => blossom(c, m, m, 88, n))));
+                const leaves = [sprite(140, (c, m) => leaf(c, m, m, 130, 0))];
+                const petals = ['pink', 'peach', 'blush'].map((n) => sprite(100, (c, m) => {
+                    c.translate(m, m + 42);
+                    petal(c, 80, 0.55, tones[n]);
+                }));
+                return { flowers, leaves, petals };
+            }
+
+            /* ---------- الباقة ---------- */
+            function shape(c, points, colors, box) {
+                const g = c.createLinearGradient(box[0], box[1], box[2], box[3]);
+                colors.forEach((col, i) => g.addColorStop(i / (colors.length - 1), col));
+                c.beginPath();
+                c.moveTo(points[0][0], points[0][1]);
+                for (let i = 1; i < points.length; i++) {
+                    const p = points[i];
+                    if (p.length === 4) c.quadraticCurveTo(p[0], p[1], p[2], p[3]);
+                    else c.lineTo(p[0], p[1]);
+                }
+                c.closePath();
+                c.fillStyle = g;
+                c.fill();
+                return () => {            // ملمس الورق: ألياف وتجاعيد
+                    c.save();
+                    c.clip();
+                    for (let i = 0; i < 1500; i++) {
+                        c.fillStyle = i % 2 ? 'rgba(105,70,40,0.13)' : 'rgba(255,245,225,0.2)';
+                        c.fillRect(rnd(30, 330), rnd(80, 370), rnd(0.5, 3), 0.7);
+                    }
+                    c.restore();
+                };
+            }
+
+            function crease(c, x1, y1, x2, y2) {
+                [['rgba(110,74,44,0.28)', 0], ['rgba(255,240,215,0.45)', 2]].forEach(([col, off]) => {
+                    c.strokeStyle = col;
+                    c.lineWidth = 1.4;
+                    c.beginPath();
+                    c.moveTo(x1 + off, y1);
+                    c.quadraticCurveTo((x1 + x2) / 2 + 7 + off, (y1 + y2) / 2, x2 + off, y2);
+                    c.stroke();
+                });
+            }
+
+            function sprig(c, x, y) {       // زهور صغيرة بيضا (جيبسوفيليا)
+                for (let i = 0; i < 13; i++) {
+                    const px = x + rnd(-24, 24), py = y + rnd(-22, 22);
+                    c.strokeStyle = '#8a9674'; c.lineWidth = 0.8;
+                    c.beginPath(); c.moveTo(x, y + 30); c.quadraticCurveTo(x, py + 10, px, py); c.stroke();
+                    for (let k = 0; k < 5; k++) {
+                        c.fillStyle = '#fffdf8';
+                        c.beginPath(); c.arc(px + Math.cos(k * 1.256) * 2.6, py + Math.sin(k * 1.256) * 2.6, 2.4, 0, TAU); c.fill();
+                    }
+                    c.fillStyle = '#e8cf9a';
+                    c.beginPath(); c.arc(px, py, 1.4, 0, TAU); c.fill();
+                }
+            }
+
+            function eucalyptus(c, x, y, tx, ty) {
+                c.strokeStyle = '#68735c'; c.lineWidth = 1.8;
+                c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo((x + tx) / 2, ty + 24, tx, ty); c.stroke();
+                for (let i = 3; i <= 9; i++) {
+                    const t = i / 9, u = 1 - t;
+                    const px = u * u * x + 2 * u * t * (x + tx) / 2 + t * t * tx;
+                    const py = u * u * y + 2 * u * t * (ty + 24) + t * t * ty;
+                    [-1, 1].forEach((s) => {
+                        c.fillStyle = s > 0 ? '#93a58b' : '#7b8f76';
+                        c.beginPath(); c.ellipse(px + s * 7, py - s * 4, 9 - t * 3, 7 - t * 2, s * 0.6, 0, TAU); c.fill();
+                    });
+                }
+            }
+
+            function bouquet(canvas) {
+                seed = 99;
+                canvas.width = 1080; canvas.height = 1230;
+                const c = canvas.getContext('2d');
+                c.scale(3, 3);
+
+                let grain = shape(c, [[48, 168], [70, 118, 108, 92], [140, 116], [180, 78, 222, 112], [256, 88], [296, 120, 316, 170], [250, 280, 186, 368], [110, 280, 48, 168]],
+                    ['#dfc09c', '#c59c72', '#a57d56'], [60, 90, 300, 340]);
+                grain();
+                crease(c, 110, 96, 160, 250); crease(c, 254, 92, 204, 250);
+                shape(c, [[80, 132], [112, 100, 134, 118], [160, 84, 188, 102], [222, 80, 240, 116], [268, 108, 282, 134], [250, 230], [110, 230]],
+                    ['#ffffff', '#f4ebdf'], [100, 90, 260, 230]);
+
+                eucalyptus(c, 160, 220, 46, 112);
+                eucalyptus(c, 200, 220, 318, 116);
+                eucalyptus(c, 180, 200, 196, 38);
+                [[92, 118, 58, -0.9], [268, 118, 58, 0.9], [146, 82, 56, -0.35], [222, 82, 54, 0.5], [70, 174, 54, -1.5], [292, 176, 54, 1.5]]
+                    .forEach(([x, y, l, a]) => leaf(c, x, y, l, a));
+                sprig(c, 134, 90); sprig(c, 236, 100); sprig(c, 80, 150); sprig(c, 286, 148);
+
+                [[132, 122, 33, 'peach'], [228, 122, 33, 'cream'], [180, 98, 36, 'pink'], [98, 168, 32, 'cream'],
+                 [262, 168, 32, 'peach'], [147, 164, 37, 'blush'], [215, 164, 36, 'cream'], [182, 143, 42, 'pink']]
+                    .forEach(([x, y, r, n]) => rose(c, x, y, r, n));
+                blossom(c, 120, 202, 19, 'white'); blossom(c, 246, 202, 19, 'white'); rose(c, 181, 198, 29, 'peach');
+                sprig(c, 222, 198); sprig(c, 142, 206);
+
+                c.save();
+                c.shadowColor = 'rgba(80,50,30,0.35)'; c.shadowBlur = 24;
+                grain = shape(c, [[66, 176], [120, 196, 148, 232], [200, 250], [232, 300], [180, 378], [110, 280, 66, 176]],
+                    ['#f0d9bd', '#d6b088', '#b58c63'], [70, 180, 220, 370]);
+                c.restore(); grain();
+                c.save();
+                c.shadowColor = 'rgba(80,50,30,0.35)'; c.shadowBlur = 24;
+                grain = shape(c, [[298, 172], [250, 198, 216, 226], [150, 258], [130, 306], [180, 378], [262, 276, 298, 172]],
+                    ['#ebd0ae', '#cba57c', '#a98059'], [300, 180, 140, 370]);
+                c.restore(); grain();
+                crease(c, 92, 206, 176, 362); crease(c, 280, 200, 188, 362); crease(c, 214, 236, 150, 260);
+
+                // فيونكة ساتان
+                const satin = ['#f3d9dc', '#cf9aa1', '#eac4c8', '#ae757d'];
+                c.save();
+                c.shadowColor = 'rgba(90,40,50,0.35)'; c.shadowBlur = 14; c.shadowOffsetY = 6;
+                shape(c, [[132, 262], [180, 280, 228, 262], [224, 284], [180, 302, 136, 284]], satin, [132, 262, 228, 300]);
+                shape(c, [[176, 284], [160, 318, 142, 348], [158, 342], [166, 358], [176, 320, 186, 286]], satin, [150, 280, 180, 355]);
+                shape(c, [[184, 286], [196, 322, 222, 346], [206, 343], [200, 360], [182, 324, 174, 288]], satin, [175, 285, 220, 355]);
+                shape(c, [[180, 280], [140, 236, 126, 268], [128, 302, 180, 288]], satin, [126, 250, 180, 295]);
+                shape(c, [[180, 280], [220, 236, 234, 268], [232, 302, 180, 288]], satin, [234, 250, 180, 295]);
+                shape(c, [[170, 273], [180, 267, 191, 273], [193, 292], [180, 298, 168, 292]], ['#f0d0d4', '#b98087'], [170, 270, 190, 297]);
+                c.restore();
+            }
+
+            function single(canvas) {       // بديل ثنائي الأبعاد لو مفيش WebGL
+                seed = 45;
+                canvas.width = canvas.height = 600;
+                const c = canvas.getContext('2d');
+                leaf(c, 140, 420, 230, -2.2);
+                leaf(c, 470, 400, 220, 2.3);
+                rose(c, 300, 290, 210, 'pink');
+            }
+
+            return { sprites, bouquet, single };
+        })();
+    </script>
+
+    <script>
+        (function () {
+            const $ = (id) => document.getElementById(id);
+            const stages = { 1: $('stage1'), 2: $('stage2'), 3: $('stage3'), 4: $('stage4'), 5: $('stage5') };
+
+            const envelopeTrigger = $('envelopeTrigger');
+            const captionOpenBtn = $('captionOpenBtn');
+            const musicBtn = $('musicBtn');
+            const musicIcon = $('musicIcon');
+            const musicText = $('musicText');
+            const canvas = $('burstCanvas');
+            const ctx = canvas.getContext('2d');
+            const petals = $('petals');
+            const toMessageBtn = $('toMessageBtn');
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            let current = 1;
+            let isOpening = false;
+            let burstRaf = null;
+            let particles = [];
+            let timers = [];
+
+            // كل المؤقتات في مكان واحد عشان تتلغي وقت الإعادة
+            function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+            function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+
+            /* ================= الموسيقى (بيانو هادي) ================= */
+            let audioCtx = null;
+            let master = null;
+            let bus = null;
+            let scheduler = null;
+            let musicPlaying = false;
+            let userMuted = false;
+            let step = 0;
+            let nextTime = 0;
+
+            const BEAT = 0.62;
+            // Cmaj7 - Am7 - Fmaj7 - G6
+            const chords = [
+                { bass: 130.81, notes: [261.63, 329.63, 392.00, 493.88], melody: 659.25 },
+                { bass: 110.00, notes: [220.00, 261.63, 329.63, 392.00], melody: 523.25 },
+                { bass: 87.31,  notes: [174.61, 220.00, 261.63, 329.63], melody: 440.00 },
+                { bass: 98.00,  notes: [196.00, 246.94, 293.66, 329.63], melody: 587.33 }
+            ];
+            const pattern = [0, 1, 2, 3, 2, 1, 2, 1];
+
+            function setupAudio() {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return false;
+                audioCtx = new AudioContextClass();
+                master = audioCtx.createGain();
+                master.gain.value = 0;
+                master.connect(audioCtx.destination);
+
+                bus = audioCtx.createBiquadFilter();
+                bus.type = 'lowpass';
+                bus.frequency.value = 2200;
+                bus.connect(master);
+
+                // صدى خفيف يدي إحساس بالمساحة
+                const delay = audioCtx.createDelay(1);
+                const feedback = audioCtx.createGain();
+                const wet = audioCtx.createGain();
+                delay.delayTime.value = BEAT * 0.75;
+                feedback.gain.value = 0.28;
+                wet.gain.value = 0.25;
+                bus.connect(delay);
+                delay.connect(feedback);
+                feedback.connect(delay);
+                delay.connect(wet);
+                wet.connect(master);
+                return true;
+            }
+
+            function tone(freq, when, length, volume) {
+                [[1, 1, 'triangle'], [2, 0.18, 'sine'], [3, 0.06, 'sine']].forEach(([mult, amp, type]) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = type;
+                    osc.frequency.value = freq * mult;
+                    gain.gain.setValueAtTime(0.0001, when);
+                    gain.gain.exponentialRampToValueAtTime(volume * amp, when + 0.025);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, when + length / mult);
+                    osc.connect(gain);
+                    gain.connect(bus);
+                    osc.start(when);
+                    osc.stop(when + length + 0.05);
+                });
+            }
+
+            function scheduleNotes() {
+                // لو المتصفح أخّر المؤقت، منشغلش النوتات المتأخرة كلها مرة واحدة
+                if (nextTime < audioCtx.currentTime) nextTime = audioCtx.currentTime + 0.05;
+                while (nextTime < audioCtx.currentTime + 1.6) {
+                    const chord = chords[Math.floor(step / 8) % chords.length];
+                    const i = step % 8;
+                    tone(chord.notes[pattern[i]], nextTime, 2.2, 0.035);
+                    if (i === 0) tone(chord.bass, nextTime, 4.5, 0.045);
+                    if (i === 4) tone(chord.melody, nextTime, 2.8, 0.025);
+                    nextTime += BEAT;
+                    step++;
+                }
+            }
+
+            function fadeTo(value, seconds) {
+                const now = audioCtx.currentTime;
+                master.gain.cancelScheduledValues(now);
+                master.gain.setValueAtTime(master.gain.value, now);
+                master.gain.linearRampToValueAtTime(value, now + seconds);
+            }
+
+            function startMusic() {
+                try {
+                    if (musicPlaying) return;
+                    if (!audioCtx && !setupAudio()) return;
+                    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+                    musicPlaying = true;
+                    nextTime = audioCtx.currentTime + 0.08;
+                    scheduleNotes();
+                    scheduler = setInterval(scheduleNotes, 250);
+                    fadeTo(0.9, 1.5);
+                    updateMusicUI();
+                } catch (_) {}
+            }
+
+            function stopMusic() {
+                musicPlaying = false;
+                clearInterval(scheduler);
+                scheduler = null;
+                if (audioCtx) fadeTo(0, 0.7);
+                updateMusicUI();
+            }
+
+            function updateMusicUI() {
+                musicIcon.textContent = musicPlaying ? '🔊' : '🔈';
+                musicText.textContent = musicPlaying ? 'إيقاف الموسيقى' : 'تشغيل الموسيقى';
+            }
+
+            musicBtn.addEventListener('click', () => {
+                userMuted = musicPlaying;
+                if (musicPlaying) stopMusic();
+                else startMusic();
+            });
+
+            document.addEventListener('visibilitychange', () => {
+                if (!audioCtx) return;
+                if (document.hidden) audioCtx.suspend().catch(() => {});
+                else if (musicPlaying) audioCtx.resume().catch(() => {});
+            });
+
+            /* ================= التنقل ================= */
+            function goToStage(num) {
+                current = num;
+                Object.values(stages).forEach((el) => el.classList.remove('active'));
+                stages[num].scrollTop = 0;
+                stages[num].classList.add('active');
+                musicBtn.style.zIndex = 50;
+                setPetals(num);
+                if (num === 3) rose.start(); else rose.stop();
+            }
+
+            /* ================= البتلات ================= */
+            function setPetals(num) {
+                const count = { 1: 0, 2: 7, 3: 6, 4: 5, 5: 16 }[num];
+                const colors = ['#e8b4b8', '#f5d5cb', '#dfa3a9', '#f0c5ab'];
+                petals.innerHTML = '';
+                petals.classList.toggle('ending', num === 5);
+                if (reducedMotion) return;
+                for (let i = 0; i < count; i++) {
+                    const el = document.createElement('span');
+                    const size = 9 + Math.random() * 9;
+                    const duration = (num === 5 ? 13 : 10) + Math.random() * 7;
+                    el.className = 'petal';
+                    el.style.cssText = `left:${(i + Math.random()) / count * 100}%;width:${size}px;height:${size * 0.8}px;` +
+                        `background:${colors[i % colors.length]};animation-duration:${duration}s;animation-delay:${-Math.random() * duration}s`;
+                    petals.appendChild(el);
+                }
+            }
+
+            /* ================= انفجار الورد (زي ما هو في الأصل) ================= */
+            function resizeCanvas() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = Math.floor(window.innerWidth * dpr);
+                canvas.height = Math.floor(window.innerHeight * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            let flora = null;
+
+            function launchBurst() {
+                resizeCanvas();
+                canvas.style.display = 'block';
+                flora = flora || Flora.sprites();
+                const W = window.innerWidth, H = window.innerHeight;
+                const cell = Math.max(52, Math.min(92, Math.sqrt(W * H) / 10));
+                const pick = (list) => list[Math.floor(Math.random() * list.length)];
+                particles = [];
+
+                // كل عنصر ليه مكان على شبكة بتغطي الشاشة كلها، ويطير له من النص
+                const scatter = (step, images, min, max) => {
+                    for (let y = 0; y <= H + step / 2; y += step) {
+                        for (let x = 0; x <= W + step / 2; x += step) {
+                            particles.push({
+                                img: pick(images),
+                                tx: x + (Math.random() - 0.5) * step * 0.6,
+                                ty: y + (Math.random() - 0.5) * step * 0.6,
+                                size: cell * (min + Math.random() * (max - min)),
+                                rot: Math.random() * Math.PI * 2,
+                                spin: (Math.random() - 0.5) * 3,
+                                delay: Math.random() * 240,
+                                fall: 40 + Math.random() * 120
+                            });
+                        }
+                    }
+                };
+                scatter(cell * 1.05, flora.leaves, 1.2, 1.7);
+                scatter(cell, flora.flowers, 1.5, 2.1);
+                scatter(cell * 1.7, flora.flowers, 1.1, 1.8);
+                scatter(cell * 1.9, flora.petals, 0.5, 0.8);
+
+                const startTime = performance.now();
+
+                function frame(now) {
+                    const elapsed = now - startTime;
+                    ctx.clearRect(0, 0, W, H);
+
+                    for (const p of particles) {
+                        const t = Math.min(Math.max((elapsed - p.delay) / 1100, 0), 1);
+                        if (!t) continue;
+                        const out = 1 - Math.pow(1 - t, 3);
+                        const leave = Math.min(Math.max((elapsed - 2450 - p.delay) / 1100, 0), 1);
+                        const x = reducedMotion ? p.tx : W / 2 + (p.tx - W / 2) * out;
+                        const y = reducedMotion ? p.ty : H / 2 + (p.ty - H / 2) * out + leave * leave * p.fall;
+                        const size = p.size * (reducedMotion ? 1 : 0.25 + 0.75 * out);
+
+                        ctx.save();
+                        ctx.globalAlpha = Math.min(t * 3, 1) * (1 - leave);
+                        ctx.translate(x, y);
+                        ctx.rotate(p.rot + (reducedMotion ? 0 : p.spin * (1 - out) + leave * p.spin * 0.3));
+                        ctx.drawImage(p.img, -size / 2, -size / 2, size, size);
+                        ctx.restore();
+                    }
+
+                    if (elapsed < 3850) {
+                        burstRaf = requestAnimationFrame(frame);
+                    } else {
+                        canvas.style.display = 'none';
+                        ctx.clearRect(0, 0, W, H);
+                    }
+                }
+
+                if (burstRaf) cancelAnimationFrame(burstRaf);
+                burstRaf = requestAnimationFrame(frame);
+            }
+
+            function openEnvelope() {
+                if (isOpening || current !== 1) return;
+                isOpening = true;
+                envelopeTrigger.classList.add('is-open');
+                if (!userMuted) startMusic();
+                later(launchBurst, 320);
+                later(() => goToStage(2), 2650);
+            }
+
+            function openLetter() {
+                if (current !== 3) return;
+                stages[4].classList.remove('opening');
+                void stages[4].offsetWidth; // إعادة تشغيل حركة الفتح
+                stages[4].classList.add('opening');
+                goToStage(4);
+            }
+
+            function resetExperience() {
+                clearTimers();
+                if (burstRaf) cancelAnimationFrame(burstRaf);
+                burstRaf = null;
+                canvas.style.display = 'none';
+                ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+                isOpening = false;
+                envelopeTrigger.classList.remove('is-open');
+                stages[4].classList.remove('opening');
+                rose.reset();
+                goToStage(1);
+            }
+
+            Flora.bouquet($('bouquetCanvas'));
+            // تجهيز صور الورد بدري عشان الانفجار يبدأ من غير تهنيج
+            setTimeout(() => { flora = flora || Flora.sprites(); }, 200);
+
+            envelopeTrigger.addEventListener('click', openEnvelope);
+            captionOpenBtn.addEventListener('click', openEnvelope);
+            $('toMindBtn').addEventListener('click', () => { if (current === 2) goToStage(3); });
+            toMessageBtn.addEventListener('click', openLetter);
+            $('toWishBtn').addEventListener('click', () => { if (current === 4) goToStage(5); });
+            $('replayBtn').addEventListener('click', resetExperience);
+
+            const rose = createRose($('roseCanvas'), $('roseFallback'));
+
+            window.addEventListener('resize', () => {
+                if (canvas.style.display === 'block') resizeCanvas();
+            });
+        })();
+
+        /* ================= وردة ثلاثية الأبعاد (WebGL بدون مكتبات) ================= */
+        function createRose(cv, fallback) {
+            let gl = null, prog, buffers, count = 0, raf = null, built = false, failed = false;
+            let yaw = 0.4, pitch = 0.98, velocity = 0, dragging = false, lastX = 0, lastY = 0, last = 0;
+
+            function useFallback() {
+                failed = true;
+                cv.style.display = 'none';
+                fallback.style.display = 'block';
+                Flora.single(fallback);
+            }
+
+            const clamp = (x) => Math.min(1, Math.max(0, x));
+            const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+            const mix = (a, b, t) => a + (b - a) * t;
+
+            function geometry() {
+                const pos = [], nor = [], data = [], idx = [];
+                // أي سطح بيتوصف بدالة (u من -1 لـ 1 بالعرض، v من 0 لـ 1 بالطول)
+                function surface(cols, rows, fn, kind, age) {
+                    const start = pos.length / 3, pts = [];
+                    for (let j = 0; j <= rows; j++) {
+                        for (let i = 0; i <= cols; i++) pts.push(fn(i / cols * 2 - 1, j / rows));
+                    }
+                    const at = (i, j) => pts[Math.min(rows, Math.max(0, j)) * (cols + 1) + Math.min(cols, Math.max(0, i))];
+                    for (let j = 0; j <= rows; j++) {
+                        for (let i = 0; i <= cols; i++) {
+                            const a = at(i + 1, j), b = at(i - 1, j), c = at(i, Math.max(1, j) + 1), d = at(i, Math.max(1, j) - 1);
+                            const e = j === 0 ? [at(i + 1, 1), at(i - 1, 1)] : [a, b];
+                            const du = [0, 1, 2].map((k) => e[0][k] - e[1][k]), dv = [0, 1, 2].map((k) => c[k] - d[k]);
+                            const n = [du[1] * dv[2] - du[2] * dv[1], du[2] * dv[0] - du[0] * dv[2], du[0] * dv[1] - du[1] * dv[0]];
+                            const l = Math.hypot(...n) || 1;
+                            pos.push(...at(i, j));
+                            nor.push(n[0] / l, n[1] / l, n[2] / l);
+                            data.push(i / cols * 2 - 1, j / rows, kind, age);
+                        }
+                    }
+                    for (let j = 0; j < rows; j++) {
+                        for (let i = 0; i < cols; i++) {
+                            const p = start + j * (cols + 1) + i, q = p + cols + 1;
+                            idx.push(p, p + 1, q, p + 1, q + 1, q);
+                        }
+                    }
+                }
+
+                // وردة جوري زي الصورة: قلب ملفوف، وحواليه لفّات من 3 لـ 5 بتلات عريضة
+                const TAU = Math.PI * 2;
+                const petal = ({ azimuth, R, top, half, roll, point, age, twist }) => {
+                    surface(34, 22, (u, vv) => {
+                        const au = Math.abs(u);
+                        const v = vv * (1 - point * Math.pow(au, 1.7));                 // طرف مدبب في النص
+                        const bowl = Math.pow(Math.sin(Math.min(v / 0.75, 1) * Math.PI / 2), 0.7);
+                        const lip = Math.pow(clamp((v - 0.6) / 0.4), 2);
+                        const fold = roll * lip * (0.25 + 0.75 * smooth(0.1, 0.75, au));  // الجناب بتتني لبرّه
+                        const r = R * bowl * (1 + twist * u) + 0.07 * v * v * v * (R / 0.8) + fold;
+                        const y = -0.3 + (top + 0.3) * Math.pow(v, 1.25) - fold * 0.55;
+                        const theta = azimuth + u * half * Math.pow(Math.min(v * 1.7 + 0.2, 1), 0.6);
+                        return [r * Math.cos(theta), y, r * Math.sin(theta)];
+                    }, 0, age);
+                };
+                // القلب: حلزون ضيق
+                for (let n = 0; n < 7; n++) {
+                    const k = n / 6;
+                    petal({ azimuth: n * 2.2, R: 0.05 + 0.17 * k, top: 0.56 + 0.1 * k, half: 2.7 - 0.7 * k,
+                            roll: 0.008, point: 0.1, age: 0.05 + 0.25 * k, twist: 0.13 });
+                }
+                [
+                    // العدد، نصف القطر، الارتفاع، العرض، التنية، التدبيب، العمر، الدوران
+                    [3, 0.29, 0.66, 1.35, 0.025, 0.14, 0.40, 0.4],
+                    [3, 0.40, 0.62, 1.28, 0.05,  0.18, 0.55, 1.5],
+                    [3, 0.52, 0.54, 1.25, 0.09,  0.22, 0.70, 0.5],
+                    [4, 0.65, 0.42, 0.98, 0.15,  0.24, 0.85, 1.2],
+                    [5, 0.76, 0.24, 0.82, 0.20,  0.24, 1.00, 0.3]
+                ].forEach(([count, R, top, half, roll, point, age, turn]) => {
+                    for (let n = 0; n < count; n++) {
+                        petal({ azimuth: turn + n / count * TAU, R: R + 0.006 * n, top: top + 0.03 * Math.sin(n * 2.3 + turn * 3),
+                                half, roll, point, age, twist: 0.085 });
+                    }
+                });
+                // قاع مقفول عشان مفيش فراغ من تحت
+                surface(48, 12, (u, v) => {
+                    const a = -u * Math.PI, r = 0.5 * Math.sin(v * Math.PI / 2);
+                    return [r * Math.cos(a), -0.06 - 0.26 * Math.cos(v * Math.PI / 2), r * Math.sin(a)];
+                }, 0, 0.5);
+                // السبلات الخضرا تحت الوردة
+                for (let n = 0; n < 5; n++) {
+                    const a = n * Math.PI * 2 / 5 + 0.3;
+                    surface(6, 14, (u, v) => {
+                        const r = 0.08 + 0.78 * v;
+                        const half = 0.11 * Math.sin(Math.PI * Math.min(0.15 + v * 0.85, 1));
+                        const y = -0.34 + 0.08 * Math.sin(v * 2.4) - 0.34 * v * v + 0.05 * u * u;
+                        return [r * Math.cos(a) - u * half * Math.sin(a), y, r * Math.sin(a) + u * half * Math.cos(a)];
+                    }, 1, 0);
+                }
+                // انتفاخ أسفل الوردة + الساق
+                const stemX = (v) => 0.16 * v * v;
+                surface(16, 30, (u, v) => {
+                    const a = -u * Math.PI, y = -0.28 - 1.3 * v;
+                    const r = 0.042 + 0.12 * Math.exp(-v * v * 160);
+                    return [stemX(v) + r * Math.cos(a), y, r * Math.sin(a)];
+                }, 1, 0);
+                // ورقتين بحواف مسننة
+                [[0.42, 0.35, 0.78], [0.62, 3.5, 0.66]].forEach(([at, a, len]) => {
+                    surface(14, 30, (u, v) => {
+                        const saw = 1 + 0.07 * (((v * 13) % 1) - 0.5);
+                        const half = len * 0.29 * Math.pow(Math.sin(Math.PI * v), 0.85) * (1 - 0.25 * v) * saw;
+                        const r = 0.04 + len * v;
+                        const y = -0.28 - 1.3 * at + 0.2 * Math.sin(v * 2.2) - 0.12 * v * v + 0.07 * Math.abs(u) * Math.sin(Math.PI * v);
+                        return [stemX(at) + r * Math.cos(a) - u * half * Math.sin(a), y, r * Math.sin(a) + u * half * Math.cos(a)];
+                    }, 2, 0);
+                });
+                return { pos: new Float32Array(pos), nor: new Float32Array(nor), data: new Float32Array(data), idx: new Uint16Array(idx) };
+            }
+
+            function build() {
+                if (built || failed) return;
+                try {
+                    gl = cv.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true });
+                    if (!gl) return useFallback();
+                    const vs = `
+                        attribute vec3 position, normal; attribute vec4 data;
+                        uniform float yaw, pitch;
+                        varying vec3 N; varying vec4 D; varying float H, R;
+                        vec3 turn(vec3 p) {
+                            float c = cos(yaw), s = sin(yaw), cp = cos(pitch), sp = sin(pitch);
+                            p = vec3(c * p.x + s * p.z, p.y, c * p.z - s * p.x);
+                            return vec3(p.x, cp * p.y - sp * p.z, sp * p.y + cp * p.z);
+                        }
+                        void main() {
+                            N = turn(normal); D = data; H = position.y; R = length(position.xz);
+                            vec3 p = turn(position - vec3(0.0, 0.05, 0.0));
+                            float w = 4.0 - p.z;
+                            gl_Position = vec4(p.xy * 3.25 + vec2(0.0, 0.1 * w), -p.z * 0.5 * w, w);
+                        }`;
+                    const fs = `
+                        precision mediump float;
+                        varying vec3 N; varying vec4 D; varying float H, R;
+                        float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+                        float noise(vec2 p) {
+                            vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+                            return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0)), f.x), f.y);
+                        }
+                        void main() {
+                            float u = D.x, v = D.y, kind = D.z, age = D.w;
+                            vec3 n = normalize(N);
+                            if (!gl_FrontFacing) n = -n;
+                            if (n.z < 0.0) n = normalize(vec3(n.xy, -n.z * 0.5));
+                            vec3 L = normalize(vec3(-0.45, 0.75, 0.55));
+                            float diff = dot(n, L) * 0.5 + 0.5;
+                            float spec = pow(max(dot(n, normalize(L + vec3(0.0, 0.0, 1.0))), 0.0), 18.0);
+                            float rim = pow(1.0 - clamp(n.z, 0.0, 1.0), 3.0);
+                            vec3 color;
+                            if (kind < 0.5) {
+                                // ألوان ورد الصورة: روز مطفي، غامق في العمق وفاتح على الحواف
+                                vec3 deep = vec3(0.50, 0.13, 0.23), mid = vec3(0.75, 0.32, 0.42), pale = vec3(0.86, 0.46, 0.55);
+                                color = v < 0.55 ? mix(deep, mid, smoothstep(0.15, 0.55, v)) : mix(mid, pale, smoothstep(0.55, 1.0, v));
+                                color *= 0.965 + 0.06 * noise(vec2(u * 30.0 / (0.5 + v), v * 2.5 + age * 40.0));
+                                color *= mix(0.55, 1.0, smoothstep(0.3, 0.9, v));          // ظل بين البتلات
+                                color *= mix(0.8, 1.0, smoothstep(0.0, 0.45, age));
+                                color *= 0.6 + 0.55 * diff;
+                                float edge = smoothstep(0.93, 0.99, v);
+                                color = mix(color, vec3(0.95, 0.66, 0.72), edge * 0.75);
+                                color += vec3(1.0, 0.85, 0.88) * (spec * 0.07 + rim * 0.05);
+                            } else {
+                                color = kind > 1.5 ? vec3(0.17, 0.31, 0.15) : vec3(0.28, 0.42, 0.2);
+                                float mid = 1.0 - smoothstep(0.0, 0.05, abs(u));
+                                float side = 1.0 - smoothstep(0.0, 0.12, abs(fract(v * 6.0 - abs(u) * 1.6) - 0.5));
+                                if (kind > 1.5) color += vec3(0.16, 0.2, 0.09) * max(mid, side * 0.55);
+                                color *= (0.45 + 0.7 * diff) * (0.92 + 0.14 * noise(vec2(u * 12.0, v * 30.0)));
+                                color += vec3(0.8, 0.9, 0.75) * spec * 0.16;
+                            }
+                            gl_FragColor = vec4(min(color, 1.0), 1.0);
+                        }`;
+                    prog = gl.createProgram();
+                    [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(([type, src]) => {
+                        const s = gl.createShader(type);
+                        gl.shaderSource(s, src);
+                        gl.compileShader(s);
+                        gl.attachShader(prog, s);
+                    });
+                    gl.linkProgram(prog);
+                    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return useFallback();
+                    const g = geometry();
+                    const make = (value, target = gl.ARRAY_BUFFER) => {
+                        const b = gl.createBuffer();
+                        gl.bindBuffer(target, b);
+                        gl.bufferData(target, value, gl.STATIC_DRAW);
+                        return b;
+                    };
+                    buffers = [['position', make(g.pos), 3], ['normal', make(g.nor), 3], ['data', make(g.data), 4]];
+                    make(g.idx, gl.ELEMENT_ARRAY_BUFFER);
+                    count = g.idx.length;
+                    built = true;
+                } catch (_) { useFallback(); }
+            }
+
+            function draw(now) {
+                raf = requestAnimationFrame(draw);
+                const dt = Math.min((now - last) / 1000, 0.05);
+                last = now;
+                const size = Math.round(cv.clientWidth * Math.min(window.devicePixelRatio || 1, 2));
+                if (!size) return;
+                if (cv.width !== size) { cv.width = size; cv.height = size; }
+                if (!dragging) {
+                    yaw += 0.22 * dt + velocity;
+                    velocity *= 0.93;
+                    pitch += (0.98 - pitch) * 0.02;
+                }
+                gl.viewport(0, 0, size, size);
+                gl.clearColor(0, 0, 0, 0);
+                gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+                gl.enable(gl.DEPTH_TEST);
+                gl.useProgram(prog);
+                gl.uniform1f(gl.getUniformLocation(prog, 'yaw'), yaw);
+                gl.uniform1f(gl.getUniformLocation(prog, 'pitch'), pitch);
+                for (const [name, buffer, width] of buffers) {
+                    const loc = gl.getAttribLocation(prog, name);
+                    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+                    gl.enableVertexAttribArray(loc);
+                    gl.vertexAttribPointer(loc, width, gl.FLOAT, false, 0, 0);
+                }
+                gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
+            }
+
+            cv.addEventListener('pointerdown', (e) => {
+                dragging = true; velocity = 0; lastX = e.clientX; lastY = e.clientY;
+                cv.setPointerCapture(e.pointerId);
+            });
+            cv.addEventListener('pointermove', (e) => {
+                if (!dragging) return;
+                velocity = (e.clientX - lastX) * 0.008;
+                yaw += velocity;
+                pitch = Math.max(0.45, Math.min(1.45, pitch + (e.clientY - lastY) * 0.006));
+                lastX = e.clientX; lastY = e.clientY;
+            });
+            ['pointerup', 'pointercancel'].forEach((n) => cv.addEventListener(n, () => { dragging = false; }));
+            cv.addEventListener('webglcontextlost', () => { cancelAnimationFrame(raf); raf = null; useFallback(); });
+
+            return {
+                start() {
+                    build();
+                    if (failed || raf) return;
+                    last = performance.now();
+                    raf = requestAnimationFrame(draw);
+                },
+                stop() { cancelAnimationFrame(raf); raf = null; },
+                reset() { yaw = 0.4; pitch = 0.98; velocity = 0; dragging = false; }
+            };
+        }
+    </script>
+</body>
+</html>
